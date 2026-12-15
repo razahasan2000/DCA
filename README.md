@@ -33,9 +33,10 @@ modern metaheuristics** with non-parametric statistical validation.
 5. [Reproducing everything](#reproducing-everything)
 6. [Results](#results)
 7. [Verification against the manuscript](#verification-against-the-manuscript)
-8. [Implementation notes & calibration](#implementation-notes--calibration)
-9. [Citation](#citation)
-10. [License](#license)
+8. [Statistical recalculations](#statistical-recalculations-december-2026)
+9. [Implementation notes & calibration](#implementation-notes--calibration)
+10. [Citation](#citation)
+11. [License](#license)
 
 ---
 
@@ -78,6 +79,8 @@ decorator-crab-algorithm/
 │   ├── make_figures.py          #   Figures 2-6
 │   ├── verify_claims.py         #   claim-by-claim audit -> verification report
 │   └── run_all.sh               #   end-to-end reproduction
+├── analysis/
+│   └── statistics/             # instance-level Friedman recalculations (Dec 2026)
 ├── results/
 │   ├── tables/                  #   Table 2 & 3 (CSV + Markdown) + statistical tests
 │   ├── figures/                 #   Figures 2-6 (PNG, 300 dpi)
@@ -197,7 +200,7 @@ the [verification report](verification/VERIFICATION_REPORT.md).)
 | supplementary — CD (feature selection) | `results/figures/fig2b_cd_feature_selection.png` |
 
 The search-behaviour pathologies reproduce exactly: the Hybrid GA-DCA
-**flatlines within ~15 iterations** and its diversity **collapses to 0.001**,
+**flatlines within ~15 iterations** and its diversity **collapses to 0.001**, 
 while Binary PSO's diversity stays excessively high (0.47) — and the elite
 algorithms show the healthy high→gradual-decay profile.
 
@@ -219,6 +222,43 @@ Highlights:
 The report also lists the manuscript's own **internal inconsistencies**
 (Section 5.1.2 text vs. Table 2 ranking; Figure 3 caption's "100-item,
 30-run" vs. Appendix Table A1's "50-item, 50-run").
+
+## Statistical recalculations (December 2026)
+
+The Friedman analysis of the knapsack benchmark is recalculated with the
+**instance** — not the individual run — as the experimental unit
+(12 blocks x 10 algorithms), removing the run-level pseudoreplication in the
+originally reported statistic. Code, data and outputs:
+[`analysis/statistics/`](analysis/statistics).
+
+| Statistic | Value |
+|---|---|
+| Friedman chi2_F(9), n = 12 blocks, k = 10 | **99.73** |
+| p (chi-square approximation) | **1.79e-17** |
+| Iman-Davenport F(9, 99) | **132.60** |
+| p (Iman-Davenport) | **3.8e-51** |
+| Nemenyi CD(0.05) | **3.910 mean ranks** |
+
+The instance-level rank matrix
+([`rank_matrix.csv`](analysis/statistics/rank_matrix.csv)) reproduces the
+published mean ranks (DCA 1.000, Standard GA 2.500, Standard DE 2.750, ...) —
+the DCA is ranked #1 on **all twelve** instances, so the paper's conclusions
+are unchanged. The same directory also documents
+
+* the reconciliation of the Table VI ablation columns (penalized fitness vs.
+  optimality gap; the greedy-only row implies a mean capacity excess of
+  72.9 weight units at f* = 2335.0),
+* the normalised feature-reduction ratios derived from Table S3
+  ([`feature_reduction_ratios.csv`](analysis/statistics/feature_reduction_ratios.csv)),
+* the realised equal-budget tuning expenditure derived from Tables S5a/S5b
+  ([`tuning_expenditure.csv`](analysis/statistics/tuning_expenditure.csv)).
+
+Further revision artifacts — feasibility records (`results/feasibility/`),
+evaluation-budget logs (`results/budget_logs/`) and per-run ablation gap
+components (`results/raw/revision/`) — will be added from the raw run
+records. This repository carries the reproduction package only: the
+manuscript, the supplementary information and the review materials are not
+part of it.
 
 ## Implementation notes & calibration
 

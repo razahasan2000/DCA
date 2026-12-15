@@ -1,0 +1,11 @@
+algorithm,breast_reduction_pct,wine_reduction_pct,digits_reduction_pct,synthetic_reduction_pct,mean_reduction_pct
+DCA,69.0,42.3,46.9,55.9,53.5
+Standard DE,74.3,52.3,58.6,67.5,63.2
+Standard GA,76.3,50.8,58.1,66.8,63.0
+GWO,79.7,39.2,54.5,83.1,64.1
+Binary PSO,77.0,52.3,60.5,68.1,64.5
+ABC,67.7,45.4,51.2,59.8,56.0
+HHO,81.7,43.1,59.4,85.6,67.4
+WOA,81.3,31.5,52.7,82.3,62.0
+Hybrid GA-DCA,60.3,35.4,45.9,56.8,49.6
+MFO,82.7,44.6,55.9,83.5,66.7
