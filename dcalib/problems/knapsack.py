@@ -81,11 +81,9 @@ def knapsack_dp_optimum(weights, values, capacity) -> int:
 class KnapsackProblem(Problem):
     """Maximise total value subject to the weight capacity.
 
-    The penalty coefficient defaults to ``max_i(v_i / w_i) + 1``: any item
-    dropped from an infeasible solution then strictly increases the penalised
-    fitness, which guarantees that *no* infeasible solution can outscore the
-    true (feasible) optimum -- penalised and original problems share the same
-    global optimum.
+    The historical penalty defaults to ``max_i(v_i / w_i) + 1``.
+    A maximizer of the penalized score can be overweight on some instances.
+    The revision benchmark uses feasibility-first scoring.
     """
 
     def __init__(self, seed: int = INSTANCE_SEED, penalty: float | None = None,
