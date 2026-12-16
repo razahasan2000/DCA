@@ -2,13 +2,31 @@
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Reproducible](https://img.shields.io/badge/reproducible-seeded%20runs-brightgreen.svg)](#reproducing-everything)
+[![Reproducible](https://img.shields.io/badge/reproducible-seeded%20runs-brightgreen.svg)](#reproducing-the-historical-pilot)
 [![Verification](https://img.shields.io/badge/claims-11%20PASS%20%2F%205%20PARTIAL%20%2F%200%20FAIL-informational)](verification/VERIFICATION_REPORT.md)
+
+## Corrected revision benchmark
+
+The corrected study and its run-level evidence are available in the
+[revision reproduction guide](experiments/revision/README.md) and
+[published results](results/revision/). Knapsack evaluation uses feasibility-first
+scoring on 18 instances in three families. Feature selection uses repeated nested
+validation on four datasets and separate development-set tuning.
+
+| Corrected benchmark | Result |
+| --- | --- |
+| Knapsack mean feasible gap | Full DCA 6.10%, trading only 2.49%, guided restart 3.61% |
+| Feature selection | DCA 91.18% held-out accuracy with 29.68 features on average, RFE 92.28% with 12.95 features |
+
+`bash experiments/run_revision.sh analyse` rebuilds the statistics from the
+published records. `bash experiments/run_revision.sh all` reruns the
+experiments. See the reproduction guide for pinned dependencies.
+
+## Historical pilot
 
 Reference implementation of the **Decorator Crab Algorithm (DCA)** — a
 bio-inspired, population-based metaheuristic for binary/combinatorial
-optimization — together with the **complete experimental pipeline** that
-reproduces the manuscript's benchmarks: the 50-item 0/1 **Knapsack**
+optimization — together with the **pilot experimental pipeline** for the 50-item 0/1 **Knapsack**
 problem and wrapper-based **feature selection** on the UCI Wisconsin
 Breast Cancer (Diagnostic) dataset, benchmarked against **nine classic and
 modern metaheuristics** with non-parametric statistical validation.
@@ -30,10 +48,10 @@ modern metaheuristics** with non-parametric statistical validation.
 2. [Repository structure](#repository-structure)
 3. [Installation](#installation)
 4. [Quickstart](#quickstart)
-5. [Reproducing everything](#reproducing-everything)
+5. [Reproducing the historical pilot](#reproducing-the-historical-pilot)
 6. [Results](#results)
 7. [Verification against the manuscript](#verification-against-the-manuscript)
-8. [Statistical recalculations](#statistical-recalculations-december-2026)
+8. [Statistical recalculations](#historical-statistical-recalculations-december-2026)
 9. [Implementation notes & calibration](#implementation-notes--calibration)
 10. [Citation](#citation)
 11. [License](#license)
@@ -129,18 +147,16 @@ python experiments/run_feature_selection.py --runs 30 --workers 2
 python experiments/run_sensitivity.py --runs 30
 ```
 
-## Reproducing everything
+## Reproducing the historical pilot
 
 ```bash
 bash experiments/run_all.sh          # full Table A1 protocol (~40 min on 2 cores)
 bash experiments/run_all.sh --fast   # reduced protocol (~10 min)
 ```
 
-This regenerates **every artifact** in `results/` and
-`verification/VERIFICATION_REPORT.md`. All runs are seeded
-(`base_seed = 20260101 + run_id`) — re-running is bit-for-bit deterministic
-on a given platform; the committed artifacts were produced with exactly
-this pipeline.
+This regenerates the historical pilot outputs and
+`verification/VERIFICATION_REPORT.md`. The optimizer seeds are derived
+from `base_seed = 20260101 + run_id`.
 
 ## Results
 
@@ -223,42 +239,20 @@ The report also lists the manuscript's own **internal inconsistencies**
 (Section 5.1.2 text vs. Table 2 ranking; Figure 3 caption's "100-item,
 30-run" vs. Appendix Table A1's "50-item, 50-run").
 
-## Statistical recalculations (December 2026)
+## Historical statistical recalculations (December 2026)
 
-The Friedman analysis of the knapsack benchmark is recalculated with the
-**instance** — not the individual run — as the experimental unit
-(12 blocks x 10 algorithms), removing the run-level pseudoreplication in the
-originally reported statistic. Code, data and outputs:
-[`analysis/statistics/`](analysis/statistics).
+The historical audit reconstructs the Friedman test from the 12 instance
+means in the earlier supplementary table. It reproduces the mean ranks and
+obtains χ²(9) = 99.7273 (p = 1.786602 × 10⁻¹⁷) and Iman–Davenport F(9,99)
+= 132.6044 (p = 3.830684 × 10⁻⁵¹). The earlier p-value is incompatible
+with a 12-block chi-square analysis. The original run-level analysis
+records are needed to identify its source.
 
-| Statistic | Value |
-|---|---|
-| Friedman chi2_F(9), n = 12 blocks, k = 10 | **99.73** |
-| p (chi-square approximation) | **1.79e-17** |
-| Iman-Davenport F(9, 99) | **132.60** |
-| p (Iman-Davenport) | **3.8e-51** |
-| Nemenyi CD(0.05) | **3.910 mean ranks** |
-
-The instance-level rank matrix
-([`rank_matrix.csv`](analysis/statistics/rank_matrix.csv)) reproduces the
-published mean ranks (DCA 1.000, Standard GA 2.500, Standard DE 2.750, ...) —
-the DCA is ranked #1 on **all twelve** instances, so the paper's conclusions
-are unchanged. The same directory also documents
-
-* the reconciliation of the Table VI ablation columns (penalized fitness vs.
-  optimality gap; the greedy-only row implies a mean capacity excess of
-  72.9 weight units at f* = 2335.0),
-* the normalised feature-reduction ratios derived from Table S3
-  ([`feature_reduction_ratios.csv`](analysis/statistics/feature_reduction_ratios.csv)),
-* the realised equal-budget tuning expenditure derived from Tables S5a/S5b
-  ([`tuning_expenditure.csv`](analysis/statistics/tuning_expenditure.csv)).
-
-Further revision artifacts — feasibility records (`results/feasibility/`),
-evaluation-budget logs (`results/budget_logs/`) and per-run ablation gap
-components (`results/raw/revision/`) — will be added from the raw run
-records. This repository carries the reproduction package only: the
-manuscript, the supplementary information and the review materials are not
-part of it.
+The [historical audit](analysis/statistics/SUMMARY.md) includes the rank
+matrix, normalized feature-reduction ratios, nominal tuning allocations, and
+a conditional interpretation of the greedy-only ablation. The corrected
+revision uses separate experiments and publishes their realized budgets,
+feasibility records, and paired comparisons in [results/revision/](results/revision/).
 
 ## Implementation notes & calibration
 
@@ -268,9 +262,9 @@ part of it.
   **1200** — making the SR threshold identical to the manuscript's 1176.00 —
   and the DCA row matches Table 2. Full provenance:
   [`results/instance/README.md`](results/instance/README.md).
-* The knapsack penalty uses `max(v/w) + 1` per unit excess weight, which
-  provably preserves the feasible optimum (no infeasible solution can
-  outscore it).
+* The historical knapsack penalty uses `max(v/w) + 1` per unit of excess
+  weight. Feasibility of the penalized maximizer depends on the instance.
+  The corrected revision uses feasibility-first scoring.
 * All competitor settings follow Appendix Table A2 verbatim; the few
   unspecified details (DE continuous bounds, feature penalty magnitude,
   crossover elitism) are documented in [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md)
