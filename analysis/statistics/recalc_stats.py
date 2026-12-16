@@ -6,15 +6,14 @@ Recomputed from the manuscript's published tables (the authors' own files):
 
   - Table S2   per-instance knapsack mean gaps (12 instances x 10 algorithms)
                -> instance-level Friedman / Iman-Davenport / Nemenyi analysis
-                  with the INSTANCE as the experimental unit (12 blocks, not
-                  180 run-level blocks, avoiding pseudoreplication), plus the
+                  with the instance as the experimental unit (12 blocks), plus the
                   full instance-level rank matrix
-  - Table VI   knapsack ablation -> reconciliation of the penalized-fitness
+  - Table VI   knapsack ablation -> conditional interpretation of the penalized-fitness
                   and optimality-gap columns (implied f*, greedy-only
                   capacity excess)
   - Table S3   per-dataset feature counts -> normalised feature-reduction
                   ratios per algorithm
-  - S5a/S5b    tuning logs -> realised equal-budget tuning expenditure
+  - S5a/S5b    tuning logs -> nominal tuning expenditure
                   per algorithm
 
 Running `python recalc_stats.py` regenerates every number documented in
@@ -73,33 +72,19 @@ q = stats.studentized_range.ppf(1-0.05, k, np.inf)/np.sqrt(2)
 CD = q*np.sqrt(k*(k+1)/(6.0*n))
 print(f"  Nemenyi q(0.05,k={k}) = {q:.4f}  ->  CD = {CD:.4f} mean ranks")
 
-# what n would reproduce p = 1.381e-281 ?
-target = 1.381e-281
-x_hi = 4000.0
-def chi2_p(x): return stats.chi2.sf(x, k-1)
-lo, hi = 100.0, 4000.0
-for _ in range(200):
-    mid = 0.5*(lo+hi)
-    if chi2_p(mid) > target: lo = mid
-    else: hi = mid
-chi2_needed = 0.5*(lo+hi)
-# max achievable chi2 at n blocks (perfectly consistent ranks):
-sumsq_max = np.sum((np.arange(1,k+1) - (k+1)/2.0)**2)
-chi2_max_n = lambda nn: 12.0*nn/(k*(k+1))*sumsq_max
-print(f"\n== Diagnostic: p = 1.381e-281 ==")
-print(f"  chi2 needed for that p (df=9): {chi2_needed:.1f}")
-print(f"  max possible chi2 with n=12 blocks : {chi2_max_n(12):.1f}  -> p_min = {chi2_p(chi2_max_n(12)):.3e}")
-n_equiv = chi2_needed*(k*(k+1))/(12.0*sumsq_max)
-print(f"  n blocks implied by that statistic : {n_equiv:.1f}  (~180 = 12 instances x 15 runs)")
-denom = n_equiv*(k-1) - chi2_needed
-if denom > 0:
-    F_equiv = (n_equiv-1)*chi2_needed/denom
-    print(f"  (Iman-Dav p at that n: {stats.f.sf(F_equiv, k-1, (n_equiv-1)*(k-1)):.3e})")
-else:
-    print("  (Iman-Dav p at that n: 0.000e+00, statistic exceeds the attainable chi2)")
+# A chi-square diagnostic cannot identify the original experimental unit.
+target_p = 1.381e-281
+chi2_needed = stats.chi2.isf(target_p, k - 1)
+max_statistic = n * (k - 1)
+minimum_blocks = int(np.ceil(chi2_needed / (k - 1)))
+print("\n== Diagnostic for the originally reported p = 1.381e-281 ==")
+print(f"  chi2 required at df={k - 1}: {chi2_needed:.1f}")
+print(f"  maximum chi2 for {n} blocks: {max_statistic:.1f}")
+print(f"  minimum p for {n} blocks: {stats.chi2.sf(max_statistic, k - 1):.3e}")
+print(f"  lower bound on blocks under this approximation: {minimum_blocks}")
 
-# ------------------------------------------------- Table VI reconciliation
-print("\n== Table VI reconciliation (knapsack ablation) ==")
+# ------------------------------------------------- Conditional Table VI interpretation
+print("\n== Conditional Table VI interpretation (knapsack ablation) ==")
 rows = [  # variant, mean gap %, mean fitness
  ("DCA - trading only", 4.0286, 2240.9333),
  ("DCA - no pruning",   4.0314, 2240.8667),
@@ -141,7 +126,7 @@ for a,v in feat.items():
     print(f"  {a:<15} " + "".join(f"{r:12.1f}" for r in red) + f"   {red.mean():7.1f}%")
 
 # ------------------------------------------- tuning expenditure S5a/S5b
-print("\n== Equal-budget tuning: realised expenditure per algorithm ==")
+print("\n== Nominal tuning expenditure per algorithm ==")
 cfg_counts = {"DCA":10,"Standard GA":10,"Standard DE":10,"Binary PSO":10,
               "Hybrid GA-DCA":10,"ABC":5,"WOA":3,"MFO":3,"GWO":1,"HHO":1}
 for a,c in cfg_counts.items():
@@ -150,4 +135,4 @@ for a,c in cfg_counts.items():
     print(f"  {a:<15} configs={c:>2}  knapsack: {c:>2}x5x5000 = {kp:>7,} FE   FS: {c:>2}x3x800 = {fs:>6,} FE")
 tot_k = sum(c*5*5000 for c in cfg_counts.values())
 tot_f = sum(c*3*800 for c in cfg_counts.values())
-print(f"  TOTAL knapsack tuning = {tot_k:,} FE;  TOTAL FS tuning = {tot_f:,} FE")
+print(f"  TOTAL nominal knapsack tuning = {tot_k:,} FE;  TOTAL nominal FS tuning = {tot_f:,} FE")
