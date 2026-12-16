@@ -1,0 +1,26 @@
+{
+  "density_penalty_counterexample": true,
+  "feasibility_first_counterexample_corrected": true,
+  "nested_validation": [
+    {
+      "dataset": "Breast Cancer",
+      "outer_perturbation_preserves_selection": true,
+      "label_permutation_preserves_relevance": true
+    },
+    {
+      "dataset": "Wine",
+      "outer_perturbation_preserves_selection": true,
+      "label_permutation_preserves_relevance": true
+    },
+    {
+      "dataset": "Digits",
+      "outer_perturbation_preserves_selection": true,
+      "label_permutation_preserves_relevance": true
+    },
+    {
+      "dataset": "Synthetic",
+      "outer_perturbation_preserves_selection": true,
+      "label_permutation_preserves_relevance": true
+    }
+  ]
+}

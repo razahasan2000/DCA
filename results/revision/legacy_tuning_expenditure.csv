@@ -1,0 +1,21 @@
+Algorithm,configurations,nominal_calls,domain
+ABC,5,125000,knapsack
+Binary PSO,10,250000,knapsack
+DCA,10,250000,knapsack
+GWO,1,25000,knapsack
+HHO,1,25000,knapsack
+Hybrid GA-DCA,10,250000,knapsack
+MFO,3,75000,knapsack
+Standard DE,10,250000,knapsack
+Standard GA,10,250000,knapsack
+WOA,3,75000,knapsack
+ABC,5,12000,feature
+Binary PSO,10,24000,feature
+DCA,10,24000,feature
+GWO,1,2400,feature
+HHO,1,2400,feature
+Hybrid GA-DCA,10,24000,feature
+MFO,3,7200,feature
+Standard DE,10,24000,feature
+Standard GA,10,24000,feature
+WOA,3,7200,feature

@@ -7,15 +7,13 @@ Tables S5a/S5b (tuning logs).
 
 ## Why the recalculation
 
-The originally reported Friedman analysis treated run-level records
-(12 instances x 15 runs = 180 blocks) as independent observations —
-pseudoreplication. The published statistic p = 1.381e-281 cannot arise from an
-instance-level analysis: with n = 12 blocks and k = 10 algorithms the largest
-attainable Friedman statistic is chi2 = 108.0 (perfectly consistent ranks),
-corresponding to p >= 3.75e-19. The analysis is therefore recalculated with
-the instance as the experimental unit, from the per-instance mean gaps of
-Table S2 (12 blocks x 10 algorithms). No ties exist in Table S2, so the
-recomputation is exact.
+The published Friedman p-value of 1.381e-281 is incompatible with a
+12-instance chi-square analysis. With 12 blocks and 10 algorithms the
+largest attainable Friedman statistic is 108, corresponding to a lower
+bound of 3.75e-19 on the chi-square approximation. The underlying
+run-level records and original statistical code are needed to establish
+how the earlier value was calculated. The audit uses the rounded means in
+Table S2, which contain no rank ties.
 
 ## Friedman test (instance level, n = 12, k = 10)
 
@@ -28,8 +26,7 @@ recomputation is exact.
 | Nemenyi q(0.05, k = 10) | 3.1637 |
 | Nemenyi CD(0.05) | 3.910 mean ranks |
 
-Runs are not treated as independent blocks; the run-level analysis is
-retained only as a sensitivity check.
+Each block represents one instance. The reported p-values use asymptotic reference distributions.
 
 ## Instance-level rank matrix
 
@@ -67,13 +64,14 @@ The matrix reproduces the mean ranks published in Table III exactly
 | Hybrid GA-DCA | 15.950 |
 | MFO | 21.662 |
 
-## Table VI reconciliation (knapsack ablation)
+## Conditional interpretation of Table VI (knapsack ablation)
 
-Table VI reports two transformations of the same runs. The fitness column is
-the mean penalized fitness f(x) = profit - rho * excess with
-rho = max(v/w) + 1 = 34.0; the gap column converts each returned solution
-back to its true profit, P = f(x_returned) + rho * excess, and averages
-(f* - P)/f*.
+A possible explanation is that the fitness column averages penalized
+fitness while the gap column uses unpenalized profit. For penalty
+coefficient 34, the hypothesis implies profit = fitness + 34 × excess.
+The table below shows the implied optimum if fitness and profit are
+treated as equal. The original returned masks and scoring code are
+needed to verify which quantities were used.
 
 | Variant | Mean gap (%) | Mean fitness | Implied f* |
 |---|---|---|---|
@@ -88,13 +86,13 @@ back to its true profit, P = f(x_returned) + rho * excess, and averages
 | Random search | 20.1056 | 1858.7333 | 2326.49 |
 | DCA - pruning only | 25.0678 | 1747.4000 | 2331.97 |
 
-The six feasible variants jointly imply f* = 2335.0 for the ablation
-instance (the last four rows deviate slightly because the published table
-is rounded). The reported greedy-only gap of 18.2555% then implies a mean
-true profit of 1908.7, i.e. a mean capacity excess of
-(1908.7 - (-571.0)) / 34.0 = 72.93 weight units — and
-1908.7 - 34.0 x 72.93 = -571.1, matching the published -571.0000. A negative
-mean penalized fitness therefore does not imply a gap above 100%.
+Six rows are consistent with a common optimum of 2335 under the
+equal-score assumption. At that optimum, a greedy-only gap of 18.2555%
+implies mean profit of 1908.73. Together with mean penalized fitness of
+−571.00, this implies mean capacity excess of 72.93 weight units, or
+approximately 1094 units across 15 runs. These are reconstructed values
+conditional on the objective interpretation. An overweight return cannot
+establish feasible solution quality.
 
 ## Normalised feature-reduction ratios (from Table S3)
 
@@ -115,7 +113,7 @@ Reduction = 1 - (mean selected features / total features) per dataset
 | Hybrid GA-DCA | 60.3 | 35.4 | 45.9 | 56.8 | 49.6% |
 | MFO | 82.7 | 44.6 | 55.9 | 83.5 | 66.7% |
 
-## Realised equal-budget tuning expenditure (from Tables S5a/S5b)
+## Nominal tuning expenditure (from Tables S5a/S5b)
 
 Knapsack tuning: 5 runs x 5,000 evaluations per configuration; feature
 selection: 3 runs x 800 evaluations per configuration. Full CSV:
@@ -135,14 +133,12 @@ selection: 3 runs x 800 evaluations per configuration. Full CSV:
 | HHO | 1 | 25,000 | 2,400 |
 | **TOTAL** |  | **1,575,000** | **151,200** |
 
-The protocol equalises the runs and evaluation budget per configuration, not
-the number of distinct configurations (1-10); realised expenditure ranges
+The listed protocol specifies the same run and evaluation caps per configuration.
+The number of distinct configurations varies from 1 to 10. Nominal expenditure ranges
 from 25,000 FE (GWO, HHO: one configuration) to 250,000 FE
 (ten-configuration algorithms) on the knapsack, and from 2,400 to 24,000 FE
-on feature selection.
+on feature selection. Actual evaluation counts require the original tuning logs.
 
 ## Reproducibility
 
-`python recalc_stats.py` (numpy + scipy only) regenerates every number in
-this file from the published table values embedded in the script; no raw run
-records are required. Committed output produced with numpy 2.1.3 / scipy 1.14.1.
+`python recalc_stats.py` (numpy + scipy only) recomputes these table-derived statistics from the values embedded in the script. Committed output produced with numpy 2.1.3 / scipy 1.14.1.

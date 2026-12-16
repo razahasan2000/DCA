@@ -1,0 +1,14 @@
+{
+  "blocks": 12,
+  "algorithms": 10,
+  "friedman": 99.72727272727273,
+  "df": 9,
+  "p_chi2": 1.7866024456384088e-17,
+  "iman_davenport": 132.6043956043957,
+  "iman_df1": 9,
+  "iman_df2": 99,
+  "p_iman": 3.8306842713159693e-51,
+  "permutation_n": 50000,
+  "permutation_exceedances": 0,
+  "p_permutation": 1.999960000799984e-05
+}
