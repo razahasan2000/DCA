@@ -1,0 +1,61 @@
+{
+  "Breast Cancer": {
+    "shape": [
+      569,
+      30
+    ],
+    "class_counts": [
+      212,
+      357
+    ]
+  },
+  "Wine": {
+    "shape": [
+      178,
+      13
+    ],
+    "class_counts": [
+      59,
+      71,
+      48
+    ]
+  },
+  "Digits": {
+    "shape": [
+      1797,
+      64
+    ],
+    "class_counts": [
+      178,
+      182,
+      177,
+      183,
+      181,
+      182,
+      181,
+      179,
+      174,
+      180
+    ]
+  },
+  "Synthetic": {
+    "shape": [
+      800,
+      120
+    ],
+    "class_counts": [
+      398,
+      402
+    ]
+  },
+  "Development": {
+    "shape": [
+      300,
+      40
+    ],
+    "class_counts": [
+      150,
+      150
+    ]
+  }
+}
